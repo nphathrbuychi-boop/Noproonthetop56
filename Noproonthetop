@@ -1,0 +1,81 @@
+# --- UI Settings ---
+$Host.UI.RawUI.WindowTitle = "Nopro Tool v1.0 - Private Dual-User"
+Clear-Host
+
+# Header Function
+function Show-MainHeader {
+    Write-Host "==============================" -ForegroundColor Cyan
+    Write-Host "   [>] NOPRO   -   MODE       " -ForegroundColor White
+    Write-Host "==============================" -ForegroundColor Cyan
+}
+
+# --- Part 1: PID Input ---
+Show-MainHeader
+$targetPID = Read-Host "[>] Enter PID"
+Write-Host "Connecting to process..." -ForegroundColor Yellow
+Start-Sleep -Milliseconds 500
+Clear-Host
+
+# --- Part 2: HWID Authentication ---
+Write-Host "Checking HWID Authentication..." -ForegroundColor Yellow
+
+$currentHWID = (Get-WmiObject Win32_ComputerSystemProduct).UUID
+$allowedHWID = @(
+    "9B006B9C-6632-0000-0000-000000000000", # User 1
+    "296FC9B9-2402-C014-A9BD-D843AE1DAAE3"
+)
+
+if ($allowedHWID -notcontains $currentHWID) {
+    Write-Host "[!] ACCESS DENIED!" -ForegroundColor Red
+    Write-Host "Your HWID: $currentHWID"
+    Pause
+    exit
+}
+
+Write-Host "HWID Verified: Access Granted!" -ForegroundColor Green
+Start-Sleep -Milliseconds 500
+Clear-Host
+
+# --- Part 3: Login System ---
+Show-MainHeader
+$correctKey = "dev1" 
+$userKey = Read-Host "[>] Enter Your License Key"
+
+if ($userKey -eq $correctKey) {
+    Write-Host "Login Success!" -ForegroundColor Green
+    [System.Console]::Beep(600, 150)
+    $say = New-Object -ComObject SAPI.SpVoice
+    $say.Speak("Login Success")
+} else {
+    Write-Host "Invalid Key!" -ForegroundColor Red
+    Start-Sleep -Seconds 1
+    exit
+}
+Clear-Host
+
+# --- Part 4: Mode Selection ---
+Show-MainHeader
+Write-Host " [1] GHOSTX (Bypass)" -ForegroundColor Gray
+Write-Host " [2] CR     (Item Hack)" -ForegroundColor Gray
+Write-Host "------------------------------"
+$choice = Read-Host "SELECT > "
+
+# --- Part 5: Final Execution & Exit ---
+Clear-Host
+Show-MainHeader
+Write-Host "[ STATUS ]: SYSTEM ACTIVE" -ForegroundColor Green
+Write-Host "[ TARGET ]: PID $targetPID"
+Write-Host "------------------------------"
+Write-Host "Injecting data... please wait." -ForegroundColor Yellow
+
+# ???????????????? (??????????????)
+for ($i = 0; $i -le 100; $i += 20) {
+    Write-Progress -Activity "Nopro Tool" -Status "Running: $i%" -PercentComplete $i
+    Start-Sleep -Milliseconds 200
+}
+
+Write-Host "[??] Done! Closing system..." -ForegroundColor Cyan
+Start-Sleep -Seconds 1
+
+# ????????????????? PowerShell ?????
+Stop-Process -Id $PID
